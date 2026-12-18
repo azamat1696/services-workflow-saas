@@ -1,0 +1,17 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+/// Non-tenant foundation marker. Domain tables begin in P1.
+model FoundationMarker {
+  id        String   @id @db.Char(36)
+  key       String   @unique @db.VarChar(64)
+  note      String   @db.VarChar(255)
+  createdAt DateTime @default(now()) @db.DateTime(3)
+
+  @@map("foundation_markers")
+}

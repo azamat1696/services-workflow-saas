@@ -1,0 +1,40 @@
+{
+  "name": "serviceflow",
+  "private": true,
+  "packageManager": "pnpm@10.11.1",
+  "engines": {
+    "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
+  },
+  "scripts": {
+    "predev": "pnpm build:packages",
+    "dev": "pnpm --parallel --filter @serviceflow/api --filter @serviceflow/worker --filter @serviceflow/web dev",
+    "build:packages": "pnpm --filter @serviceflow/config build && pnpm --filter @serviceflow/contracts build && pnpm db:generate && pnpm --filter @serviceflow/application build && pnpm --filter @serviceflow/database build",
+    "build": "pnpm build:packages && pnpm --filter @serviceflow/api build && pnpm --filter @serviceflow/worker build && pnpm --filter @serviceflow/web build",
+    "lint": "eslint . && pnpm --filter @serviceflow/web lint",
+    "typecheck": "pnpm build:packages && pnpm -r --if-present typecheck",
+    "test:unit": "pnpm -r --if-present test:unit",
+    "test:integration": "pnpm build:packages && pnpm --filter @serviceflow/database prepare-test && pnpm --filter @serviceflow/api test:integration",
+    "test:e2e": "pnpm --filter @serviceflow/web test:e2e",
+    "db:generate": "pnpm --filter @serviceflow/database generate",
+    "db:migrate:dev": "pnpm --filter @serviceflow/database migrate:dev",
+    "db:migrate:deploy": "pnpm --filter @serviceflow/database migrate:deploy",
+    "db:seed": "pnpm --filter @serviceflow/database seed",
+    "storage:ensure-bucket": "pnpm --filter @serviceflow/database ensure-bucket",
+    "openapi:generate": "pnpm --filter @serviceflow/api openapi:generate",
+    "openapi:check": "pnpm --filter @serviceflow/api openapi:check"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.17.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.76.0"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@parcel/watcher",
+      "@prisma/engines",
+      "esbuild",
+      "prisma"
+    ]
+  }
+}

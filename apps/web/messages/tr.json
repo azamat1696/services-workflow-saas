@@ -1,0 +1,7 @@
+{
+  "title": "ServiceFlow",
+  "eyebrow": "Saha servis altyapısı",
+  "status": "P0 temel iskelet ayakta. Kimlik, müşteri, iş emri ve ödeme bu sürümde yok.",
+  "health": "Süreç sağlığı",
+  "switchLabel": "English"
+}

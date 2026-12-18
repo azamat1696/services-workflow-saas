@@ -1,0 +1,31 @@
+{
+  "name": "@serviceflow/database",
+  "version": "0.0.0",
+  "private": true,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "generate": "tsx src/commands.ts generate",
+    "prepare-test": "tsx src/commands.ts prepare-test",
+    "migrate:dev": "tsx src/commands.ts dev",
+    "migrate:deploy": "tsx src/commands.ts deploy",
+    "seed": "tsx src/commands.ts seed",
+    "ensure-bucket": "tsx src/commands.ts ensure-bucket",
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "3.1193.0",
+    "@prisma/adapter-mariadb": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "@serviceflow/config": "workspace:*",
+    "@serviceflow/contracts": "workspace:*",
+    "ioredis": "6.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "prisma": "7.10.1",
+    "tsx": "4.23.16",
+    "typescript": "6.0.3"
+  }
+}
