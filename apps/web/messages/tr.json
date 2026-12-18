@@ -1,7 +1,9 @@
 {
   "title": "ServiceFlow",
   "eyebrow": "Saha servis altyapısı",
-  "status": "P0 temel iskelet ayakta. Kimlik, müşteri, iş emri ve ödeme bu sürümde yok.",
+  "status": "Kimlik ve kiracı temeli bu sürümde var. Müşteri, iş emri ve ödeme yok.",
   "health": "Süreç sağlığı",
+  "login": "Giriş",
+  "settings": "Firma ayarları",
   "switchLabel": "English"
 }

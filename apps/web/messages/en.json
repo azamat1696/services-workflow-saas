@@ -1,7 +1,9 @@
 {
   "title": "ServiceFlow",
   "eyebrow": "Field service foundation",
-  "status": "The P0 skeleton is up. Identity, customers, jobs, and payments are not in this release.",
+  "status": "Identity and tenancy are in this release. Customers, jobs, and payments are not.",
   "health": "Process health",
+  "login": "Sign in",
+  "settings": "Company settings",
   "switchLabel": "Türkçe"
 }

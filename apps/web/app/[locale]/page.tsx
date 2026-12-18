@@ -24,7 +24,13 @@ export default async function FoundationPage({
       <p className="text-sm font-semibold tracking-wide text-[var(--teal)]">{copy.eyebrow}</p>
       <h1 className="text-4xl font-semibold text-[var(--navy)]">{copy.title}</h1>
       <p className="max-w-xl text-lg leading-8 text-[var(--muted)]">{copy.status}</p>
-      <p>
+      <p className="flex gap-6">
+        <Link className="text-[var(--teal)] underline" href={`/${localeParam}/login`}>
+          {copy.login}
+        </Link>
+        <Link className="text-[var(--teal)] underline" href={`/${localeParam}/settings`}>
+          {copy.settings}
+        </Link>
         <Link className="text-[var(--teal)] underline" href="/health/live">
           {copy.health}
         </Link>

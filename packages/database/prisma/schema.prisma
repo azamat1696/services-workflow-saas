@@ -6,7 +6,7 @@ datasource db {
   provider = "mysql"
 }
 
-/// Non-tenant foundation marker. Domain tables begin in P1.
+/// Non-tenant foundation marker. Kept from P0.
 model FoundationMarker {
   id        String   @id @db.Char(36)
   key       String   @unique @db.VarChar(64)
@@ -14,4 +14,146 @@ model FoundationMarker {
   createdAt DateTime @default(now()) @db.DateTime(3)
 
   @@map("foundation_markers")
+}
+
+enum TenantStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum UserStatus {
+  ACTIVE
+  DISABLED
+}
+
+enum MembershipRole {
+  OWNER
+  MANAGER
+  DISPATCHER
+  TECHNICIAN
+  FINANCE
+}
+
+enum MembershipStatus {
+  INVITED
+  ACTIVE
+  DISABLED
+}
+
+model Tenant {
+  id              String       @id @db.Char(36)
+  slug            String       @unique @db.VarChar(64)
+  name            String       @db.VarChar(180)
+  status          TenantStatus
+  timezone        String       @db.VarChar(64)
+  locale          String       @db.VarChar(16)
+  defaultCurrency String       @db.Char(3)
+  settings        Json
+  version         Int          @default(0)
+  createdAt       DateTime     @default(now()) @db.DateTime(3)
+  updatedAt       DateTime     @updatedAt @db.DateTime(3)
+  memberships     Membership[]
+  invites         Invite[]
+  sessions        Session[]
+
+  @@map("tenants")
+}
+
+model User {
+  id                 String                   @id @db.Char(36)
+  emailNormalized    String                   @unique @db.VarChar(320)
+  passwordHash       String                   @db.VarChar(255)
+  status             UserStatus
+  displayName        String                   @db.VarChar(180)
+  emailVerifiedAt    DateTime?                @db.DateTime(3)
+  version            Int                      @default(0)
+  createdAt          DateTime                 @default(now()) @db.DateTime(3)
+  updatedAt          DateTime                 @updatedAt @db.DateTime(3)
+  memberships        Membership[]
+  sessions           Session[]
+  passwordResets     PasswordResetToken[]
+  emailVerifications EmailVerificationToken[]
+
+  @@map("users")
+}
+
+model Membership {
+  id         String           @id @db.Char(36)
+  tenantId   String           @db.Char(36)
+  userId     String           @db.Char(36)
+  role       MembershipRole
+  status     MembershipStatus
+  joinedAt   DateTime?        @db.DateTime(3)
+  version    Int              @default(0)
+  createdAt  DateTime         @default(now()) @db.DateTime(3)
+  updatedAt  DateTime         @updatedAt @db.DateTime(3)
+  tenant     Tenant           @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  user       User             @relation(fields: [userId], references: [id], onDelete: Restrict)
+  invitesSent Invite[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, userId])
+  @@index([tenantId, role, status])
+  @@map("memberships")
+}
+
+model Session {
+  id              String    @id @db.Char(36)
+  userId          String    @db.Char(36)
+  tokenHash       String    @unique @db.Char(64)
+  csrfTokenHash   String    @db.Char(64)
+  activeTenantId  String?   @db.Char(36)
+  expiresAt       DateTime  @db.DateTime(3)
+  idleExpiresAt   DateTime  @db.DateTime(3)
+  revokedAt       DateTime? @db.DateTime(3)
+  createdAt       DateTime  @default(now()) @db.DateTime(3)
+  user            User      @relation(fields: [userId], references: [id], onDelete: Restrict)
+  activeTenant    Tenant?   @relation(fields: [activeTenantId], references: [id], onDelete: Restrict)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+model Invite {
+  id                    String         @id @db.Char(36)
+  tenantId              String         @db.Char(36)
+  emailNormalized       String         @db.VarChar(320)
+  role                  MembershipRole
+  tokenHash             String         @unique @db.Char(64)
+  expiresAt             DateTime       @db.DateTime(3)
+  acceptedAt            DateTime?      @db.DateTime(3)
+  invitedByMembershipId String         @db.Char(36)
+  createdAt             DateTime       @default(now()) @db.DateTime(3)
+  tenant                Tenant         @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  invitedBy             Membership     @relation(fields: [tenantId, invitedByMembershipId], references: [tenantId, id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@index([tenantId, emailNormalized])
+  @@map("invites")
+}
+
+model PasswordResetToken {
+  id        String    @id @db.Char(36)
+  userId    String    @db.Char(36)
+  tokenHash String    @unique @db.Char(64)
+  expiresAt DateTime  @db.DateTime(3)
+  usedAt    DateTime? @db.DateTime(3)
+  createdAt DateTime  @default(now()) @db.DateTime(3)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([userId])
+  @@map("password_reset_tokens")
+}
+
+model EmailVerificationToken {
+  id        String    @id @db.Char(36)
+  userId    String    @db.Char(36)
+  tokenHash String    @unique @db.Char(64)
+  expiresAt DateTime  @db.DateTime(3)
+  usedAt    DateTime? @db.DateTime(3)
+  createdAt DateTime  @default(now()) @db.DateTime(3)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([userId])
+  @@map("email_verification_tokens")
 }

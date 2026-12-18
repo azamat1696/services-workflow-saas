@@ -10,7 +10,8 @@
     "test:unit": "jest --config jest.config.cjs --runInBand"
   },
   "dependencies": {
-    "@serviceflow/contracts": "workspace:*"
+    "@serviceflow/contracts": "workspace:*",
+    "argon2": "0.45.3"
   },
   "devDependencies": {
     "@types/jest": "30.0.0",

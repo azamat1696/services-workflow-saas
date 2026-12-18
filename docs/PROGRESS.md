@@ -2,7 +2,9 @@
 
 Plan: `docs/DEVELOPMENT_PLAN.md`. Spesifikasyon: `docs/ServiceFlow_SDLC_Cursor.md`. Karar: `docs/adr/003-p0-foundation-scope.md`.
 
-Durum: **P0 kabul kapısı bu makinede kapandı.** Lint, typecheck, birim test, derleme, OpenAPI, web e2e ve entegrasyon geçti. MySQL 8.4.13, Redis 7.4.12, MinIO ve Mailpit sağlıklı. `GET /api/v1/health/ready` 200 döndü. CI dosyası eklendi; GitHub Actions henüz çalıştırılmadı. P1 başlatılmadı.
+Durum: **P0 GitHub'a gönderildi. P1 kimlik dilimi kodlandı ve bu makinede test edildi. P1 commit edilmedi. P2 başlatılmadı.**
+
+P0 commit `46af47a0c181a1d63584668a6083ad8621592064`, dal `master`, uzak `https://github.com/azamat1696/services-workflow-saas.git`. Depo bu oturumdan önce vardı ve herkese açıktı; yeni public depo açılmadı. `gh` oturumu yok. `.env` commit edilmedi.
 
 Tarih: 18 Aralık 2026. Node 26.7.0, pnpm 10.11.1. Komutlar depo kökünden çalıştı.
 
@@ -80,12 +82,43 @@ Dosya: `.github/workflows/ci.yml`. `push` ve `pull_request` tetikler. Node `.nvm
 
 Yerel doğrulama: Ruby YAML ayrıştırması geçti. `actionlint` 1.7.12 çıkış 0. GitHub üzerinde çalıştırılmadı; bu depoda uzaktan iş sonucu yok.
 
+## P1 kimlik dilimi
+
+Hikayeler 010–015 bu ağaçta duruyor. Commit yok.
+
+| Hikaye | Durum |
+| --- | --- |
+| 010 şema | Tenant, User, Membership, Session, Invite, PasswordResetToken, EmailVerificationToken. Migration `20261218120000_identity`. P0 migration'ı değiştirilmedi. |
+| 011 kayıt / giriş / doğrulama / sıfırlama | API uçları var. Argon2id. Yinelenen e-posta genel 409. Doğrulanmamış ve hatalı giriş aynı 401. `APP_ENV=test` jetonu JSON'da döner. |
+| 012 oturum ve CSRF | Opaque çerez, SHA-256 özeti, idle 24 saat, mutlak 7 gün. Güvensiz metotlarda Origin ve `X-CSRF-Token`. |
+| 013 geçiş, davet, roller | Oturum döner. Son aktif sahip 409. Başka kiracının üyeliği 404. Rol eksiği 403. |
+| 014 ayarlar arayüzü | `/tr/login` ve `/tr/settings`. Temel form. |
+| 015 iki kiracı | Seed: `owner.a@demo.serviceflow.test`, `owner.b@demo.serviceflow.test`, parola `local-only-demo-password`. `pnpm db:seed` çıkış 0. |
+
+T03 ve T04 müşteri, iş, teklif, ödeme ve dosya tabloları P2'de olduğu için üyelik kayıtları üzerinde koştu. Başka kiracının üyeliği 404 ve değişmedi. Teknisyen başka üyeliği değiştiremedi, 403.
+
+### P1 komutları
+
+| Komut | Sonuç |
+| --- | --- |
+| `pnpm install` | Geçti. `argon2@0.45.3` kilitlendi ve derlendi. |
+| `pnpm db:migrate:deploy` | Geçti. `serviceflow` üzerinde foundation ve identity migration uygulandı. |
+| `pnpm lint` | Geçti, çıkış 0. |
+| `pnpm typecheck` | Geçti, çıkış 0. |
+| `pnpm test:unit` | Geçti, çıkış 0. config 13, application 4, web 2, api 2. Toplam 21. |
+| `pnpm test:integration` | Geçti, çıkış 0. 2 suite, 9 test. Sağlık, T01–T07 ve T47. |
+| `pnpm build` | Geçti, çıkış 0. Rotalar `/[locale]`, `/[locale]/login`, `/[locale]/settings`, sağlık. |
+| `pnpm openapi:generate` ve `pnpm openapi:check` | Geçti, çıkış 0. Kimlik yolları `docs/openapi.json` içinde. |
+| `pnpm test:e2e` | Geçti, çıkış 0. 2 test, 3.1 s. |
+| `pnpm db:seed` | Geçti, çıkış 0. |
+
 ## Hâlâ yapılmayan
 
-- P1 ve sonrası başlatılmadı.
-- Commit, push ve deploy yok.
-- `.github/workflows/ci.yml` yazıldı. GitHub Actions bu makineden çalıştırılmadı; yeşil sayılmadı.
+- P1 içinde: doğrulama, sıfırlama ve davet jetonları Mailpit'e gitmez. Test ortamı jetonu cevapta döner. Yerel adaptör yazılmadı. Kuyruk P5'tedir.
+- P1 commit ve push yok.
+- GitHub Actions bu makineden çalıştırılmadı; yeşil sayılmadı.
 - Üretim imajları (`infra/docker`) derlenmedi.
+- P2 başlatılmadı.
 
 ## Tarayıcı
 
@@ -99,11 +132,15 @@ Yerel doğrulama: Ruby YAML ayrıştırması geçti. `actionlint` 1.7.12 çıkı
 
 Favicon 404 verdi. P0 kapısının parçası değil.
 
+Başarılı giriş `/${locale}/settings` adresine gider. `pnpm exec playwright test e2e/login.spec.ts` geçti, çıkış 0, 1 test, 2.3 s. Oturum çerezi durur; ayarlar “Demo Klima A” yükler.
+
+P1 tarayıcı kontrolü, CSP düzeltmesinden sonra Chromium ile yapıldı. `/tr/login` demo sahibi ile “Oturum açıldı.” gösterdi. API `POST /auth/login` 200 döndü. `/tr/settings` ayarı yükledi ve kaydetti; deneme amaçlı eklenen son ek silinip “Demo Klima A” adı geri yazıldı. `GET` ve `PATCH /tenant/settings` 200 döndü. İlk denemede `script-src 'self'` Next satır içi başlatma betiğini kestiği için sayfa hidrate olmadı. Politika `apps/web/proxy.ts` içine taşındı: nonce, yerel `connect-src` ve geliştirmede `unsafe-eval`. Üretimde `strict-dynamic`. Günlükteki `set-cookie` değeri `[Redacted]`.
+
 ## Açıkça yapılmayan
 
-- P1 ve sonrası: Tenant, User, Membership, Session, Argon2id, CSRF, müşteri, talep, iş emri, randevu, teklif, ödeme, BullMQ işlemcisi, WhatsApp, LangGraph, shadcn, next-intl, React Hook Form, TanStack Query.
+- P2 ve sonrası: müşteri, talep, iş emri, randevu, teklif, ödeme, BullMQ işlemcisi, WhatsApp, LangGraph, shadcn, next-intl, React Hook Form, TanStack Query.
 - `packages/ai`, `packages/ui`, `packages/test-utils`, `infra/nginx` yok.
-- Commit, push ve deploy yok.
+- P0 `master` dalı GitHub'a gönderildi. P1 değişiklikleri commit edilmedi. Deploy yok.
 - `pnpm test:integration` içindeki `prepare-test`, migration ve seed'i `serviceflow_test` üzerinde çalıştırdı. Ayrı `pnpm db:migrate:deploy` bu oturumda ayrıca çağrılmadı.
 - `pnpm install --frozen-lockfile` bu devam oturumunda yeniden çalıştırılmadı. Kilit dosyası önceki başarılı kurulumdan duruyor.
 - Üretim ortamının red kuralları birim testte doğrulandı. Canlı üretim süreci yok.

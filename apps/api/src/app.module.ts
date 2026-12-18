@@ -6,6 +6,7 @@ import { LOG_REDACT_PATHS } from "@serviceflow/config";
 import { LoggerModule } from "nestjs-pino";
 
 import { HealthModule } from "./modules/health/health.module";
+import { IdentityModule } from "./modules/identity/identity.module";
 import { resolveRequestId } from "./request-id";
 
 @Module({})
@@ -32,6 +33,7 @@ export class AppModule {
           throttlers: [{ ttl: 60_000, limit: 120 }],
         }),
         HealthModule.register(env),
+        IdentityModule.register(env),
       ],
       providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
     };

@@ -3,11 +3,13 @@ import { ApiOkResponse, ApiOperation, ApiResponse, ApiTags } from "@nestjs/swagg
 import { SkipThrottle } from "@nestjs/throttler";
 import type { Request } from "express";
 
+import { Public } from "../identity/public";
 import { requestIdOf } from "../../request-id";
 import { HealthService } from "./health.service";
 
 @ApiTags("ops")
 @SkipThrottle()
+@Public()
 @Controller("health")
 export class HealthController {
   constructor(private readonly health: HealthService) {}

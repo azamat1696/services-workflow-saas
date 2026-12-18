@@ -33,6 +33,7 @@
     "onlyBuiltDependencies": [
       "@parcel/watcher",
       "@prisma/engines",
+      "argon2",
       "esbuild",
       "prisma"
     ]

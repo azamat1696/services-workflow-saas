@@ -1,29 +1,28 @@
 # ServiceFlow — ajan ve geliştirici talimatı
 
-Tek doğruluk kaynağı `docs/ServiceFlow_SDLC_Cursor.md` dosyasıdır. Bu dosya o spesifikasyondan türetilmiştir. Çelişkide spesifikasyon kazanır. Mevcut faz **P0'dır**. P1 veya sonrası başlatılmaz.
+Tek doğruluk kaynağı `docs/ServiceFlow_SDLC_Cursor.md` dosyasıdır. Bu dosya o spesifikasyondan türetilmiştir. Çelişkide spesifikasyon kazanır. Mevcut faz **P1'dir**. P2 veya sonrası başlatılmaz. P1 içinde açık kalan iş: doğrulama, sıfırlama ve davet için Mailpit'e giden yerel e-posta adaptörü. Kuyruk entegrasyonu P5'tedir.
 
 Plan: `docs/DEVELOPMENT_PLAN.md`. Durum: `docs/PROGRESS.md`.
 
 ## Şu an kapsamda olan
 
-P0 temel iskelet:
+P0 temel iskelet durur. P1 kimlik ve kiracılık:
 
-- pnpm workspace, kilitli bağımlılıklar
-- NestJS API (`apps/api`), Next.js web (`apps/web`), NestJS worker (`apps/worker`)
-- Zod ile ortam doğrulama (`packages/config`)
-- Prisma 7 + MySQL şeması: yalnızca `foundation_markers`
-- `GET /api/v1/health/live` ve `GET /api/v1/health/ready`
-- Docker Compose: MySQL 8.4.13, Redis 7.4.12, MinIO, Mailpit
-- Lint, typecheck, birim test, OpenAPI, CI iş akışı
+- Tenant, User, Membership, Session, Invite, PasswordResetToken, EmailVerificationToken
+- Kayıt, e-posta doğrulama, giriş, çıkış, parola sıfırlama
+- Opaque oturum ve CSRF koruması
+- Kiracı geçişi, davet, roller, son sahip kuralı
+- Temel giriş ve firma ayarları sayfaları
+- İki kiracılı yerel seed
 
 ## Şu an kapsam dışı
 
-Kimlik, oturum, CSRF, tenant tabloları, müşteri, talep, iş emri, randevu, teklif, ödeme, BullMQ işlemcisi, WhatsApp, LangChain/LangGraph, shadcn ekranları. Bunlar P1–P9 arasındadır. Klasörü ihtiyaç doğmadan açma. `packages/ai`, `packages/ui` ve `infra/nginx` P0'da yoktur.
+Müşteri, talep, iş emri, randevu, teklif, ödeme, BullMQ işlemcisi, WhatsApp, LangChain/LangGraph, shadcn ekranları. Bunlar P2–P9 arasındadır. Klasörü ihtiyaç doğmadan açma. `packages/ai`, `packages/ui` ve `infra/nginx` yoktur.
 
 ## Mimari
 
 - İş kuralları NestJS application katmanındadır. Next.js veritabanına bağlanmaz.
-- Denetleyici ince kalır. P0'da hazır oluş kararı `packages/application` içindedir. Yoklamalar `packages/database` içindedir.
+- Denetleyici ince kalır. Hazır oluş kararı ve kimlik kuralları `packages/application` içindedir. Prisma erişimi `packages/database` içindedir.
 - Prisma modeli doğrudan HTTP cevabı olmaz. Cevap zarfı `{ data, meta: { requestId } }` veya `{ error, requestId }` şeklindedir.
 - Worker kuyruk işlemcisi yüklemez. İşlemciler P5'te gelir. Worker, API'yi HTTP ile dolaşmaz.
 - ADR-001: MVP kuyruğu BullMQ'dur, n8n yoktur.
@@ -32,11 +31,11 @@ Kimlik, oturum, CSRF, tenant tabloları, müşteri, talep, iş emri, randevu, te
 
 ## Güvenlik ve çok kiracılık
 
-- Kiracı verisi P0'da yoktur. P1'den itibaren her tenant tablosunda `tenant_id NOT NULL`, `UNIQUE(tenant_id, id)` ve bileşik yabancı anahtar zorunludur. Ham SQL de aynı filtreyi taşır.
+- Kiracı tablolarında `tenant_id NOT NULL`, `UNIQUE(tenant_id, id)` ve bileşik yabancı anahtar zorunludur. Ham SQL de aynı filtreyi taşır. User, Tenant ve Session bu kuralın global istisnalarıdır.
 - Kaynak kimliğini bilmek erişim hakkı değildir. Başka kiracının kaydı 404, rol eksiği 403 döner.
 - Üretim (`APP_ENV=production`) yer tutucu sırları (`CHANGE_ME`, `CHANGE_LOCAL_ONLY`), sahte e-posta/WhatsApp/AI sağlayıcısını, HTTP kökeni ve LangSmith izini reddeder.
 - Web süreci `DATABASE_URL`, Redis, oturum ve nesne deposu sırlarını alamaz.
-- Parola Argon2id, oturum çerezi opaque ve hash'lenir. Bu P1'de uygulanır. P0'da oturum yoktur.
+- Parola Argon2id'dir. Oturum çerezi opaque'tur ve veritabanında yalnızca SHA-256 özeti durur.
 - Günlükler `password`, `token`, `authorization`, `cookie` alanlarını redact eder. Bağlantı dizisini cevaba veya hata metnine yazma.
 - Sağlık yoklaması parametresiz `SELECT 1` kullanır. Kullanıcı girdisini SQL'e ekleme.
 - Yerel Compose portları yalnızca `127.0.0.1` üzerindedir. Yer tutucular gerçek sır değildir.
@@ -58,10 +57,10 @@ Komutlar: `pnpm lint`, `pnpm typecheck`, `pnpm test:unit`, `pnpm test:integratio
 
 API birim ve entegrasyon testleri Nest ESM yüklemek için `NODE_OPTIONS=--experimental-vm-modules` kullanır.
 
-Portlar ve sağlık uçları `README.md` ve `docs/runbook.md` içindedir. P0'da yerel giriş yoktur.
+Portlar ve sağlık uçları `README.md` ve `docs/runbook.md` içindedir. Yerel demo girişleri `README.md` içindedir.
 
 ## Test kapısı
 
 Başarısız testi gizleme. Entegrasyon testi `serviceflow_test` veritabanını kullanır ve üretim ortamını reddeder. MySQL, Redis veya MinIO ayakta değilse hazır ucu 200 sayma.
 
-Sonraki oturum yalnızca P1'i uygular: Tenant, User, Membership, Session; T01–T07 ve T47. Mevcut migration'ı kırma.
+Sonraki oturum P1'de kalan e-posta adaptörünü tamamlar. P2'ye geçilmez. Mevcut migration'lar kırılmaz.

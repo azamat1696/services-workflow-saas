@@ -38,7 +38,7 @@ pnpm storage:ensure-bucket
 pnpm dev
 ```
 
-P0'da yerel giriş yoktur. Demo kullanıcılar P1 ile gelir. `.env.example` içindeki değerler yer tutucudur.
+Yerel demo hesapları `pnpm db:seed` ile gelir: `owner.a@demo.serviceflow.test` ve `owner.b@demo.serviceflow.test`, parola `local-only-demo-password`. Bu parolalar yalnızca yerel ve test veritabanı içindir. `.env.example` içindeki değerler yer tutucudur.
 
 ## Komutlar
 
