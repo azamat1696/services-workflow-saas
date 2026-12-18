@@ -55,6 +55,15 @@ model Tenant {
   memberships     Membership[]
   invites         Invite[]
   sessions        Session[]
+  serviceTypes    ServiceType[]
+  customers       Customer[]
+  addresses       CustomerAddress[]
+  devices         Device[]
+  consents        Consent[]
+  serviceRequests ServiceRequest[]
+  workOrders      WorkOrder[]
+  sequences       TenantSequence[]
+  auditLogs       AuditLog[]
 
   @@map("tenants")
 }
@@ -143,6 +152,241 @@ model PasswordResetToken {
 
   @@index([userId])
   @@map("password_reset_tokens")
+}
+
+enum CustomerType {
+  PERSON
+  BUSINESS
+}
+
+enum ConsentStatus {
+  GRANTED
+  REVOKED
+}
+
+enum RequestState {
+  NEW
+  NEEDS_INFO
+  READY
+  CONVERTED
+  REJECTED
+}
+
+enum RequestSource {
+  PHONE
+  WEB
+  COUNTER
+}
+
+enum WorkOrderStatus {
+  DRAFT
+}
+
+enum WorkOrderPriority {
+  LOW
+  NORMAL
+  HIGH
+}
+
+model ServiceType {
+  id                     String      @id @db.Char(36)
+  tenantId               String      @db.Char(36)
+  name                   String      @db.VarChar(120)
+  code                   String      @db.VarChar(64)
+  defaultDurationMinutes Int
+  active                 Boolean     @default(true)
+  version                Int         @default(0)
+  createdAt              DateTime    @default(now()) @db.DateTime(3)
+  updatedAt              DateTime    @updatedAt @db.DateTime(3)
+  tenant                 Tenant      @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  devices                Device[]
+  workOrders             WorkOrder[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, code])
+  @@map("service_types")
+}
+
+model Customer {
+  id              String            @id @db.Char(36)
+  tenantId        String            @db.Char(36)
+  type            CustomerType
+  name            String            @db.VarChar(180)
+  phoneNormalized String?           @db.VarChar(32)
+  email           String?           @db.VarChar(320)
+  notes           String?           @db.VarChar(2000)
+  archivedAt      DateTime?         @db.DateTime(3)
+  version         Int               @default(0)
+  createdAt       DateTime          @default(now()) @db.DateTime(3)
+  updatedAt       DateTime          @updatedAt @db.DateTime(3)
+  tenant          Tenant            @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  addresses       CustomerAddress[]
+  devices         Device[]
+  consents        Consent[]
+  workOrders      WorkOrder[]
+
+  @@unique([tenantId, id])
+  @@index([tenantId, phoneNormalized])
+  @@index([tenantId, name])
+  @@map("customers")
+}
+
+model CustomerAddress {
+  id          String      @id @db.Char(36)
+  tenantId    String      @db.Char(36)
+  customerId  String      @db.Char(36)
+  label       String      @db.VarChar(80)
+  addressLine String      @db.VarChar(255)
+  city        String      @db.VarChar(120)
+  countryCode String      @db.Char(2)
+  postalCode  String?     @db.VarChar(16)
+  lat         Decimal?    @db.Decimal(9, 6)
+  lng         Decimal?    @db.Decimal(9, 6)
+  archivedAt  DateTime?   @db.DateTime(3)
+  version     Int         @default(0)
+  createdAt   DateTime    @default(now()) @db.DateTime(3)
+  updatedAt   DateTime    @updatedAt @db.DateTime(3)
+  tenant      Tenant      @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  customer    Customer    @relation(fields: [tenantId, customerId], references: [tenantId, id], onDelete: Restrict)
+  workOrders  WorkOrder[]
+
+  @@unique([tenantId, id])
+  @@index([tenantId, customerId])
+  @@map("customer_addresses")
+}
+
+model Device {
+  id           String    @id @db.Char(36)
+  tenantId     String    @db.Char(36)
+  customerId   String    @db.Char(36)
+  addressId    String?   @db.Char(36)
+  serviceTypeId String   @db.Char(36)
+  brand        String    @db.VarChar(100)
+  model        String?   @db.VarChar(100)
+  serialNumber String?   @db.VarChar(120)
+  installedOn  DateTime? @db.Date
+  warrantyUntil DateTime? @db.Date
+  archivedAt   DateTime? @db.DateTime(3)
+  version      Int       @default(0)
+  createdAt    DateTime  @default(now()) @db.DateTime(3)
+  updatedAt    DateTime  @updatedAt @db.DateTime(3)
+  tenant       Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  customer     Customer  @relation(fields: [tenantId, customerId], references: [tenantId, id], onDelete: Restrict)
+  serviceType  ServiceType @relation(fields: [tenantId, serviceTypeId], references: [tenantId, id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@index([tenantId, customerId])
+  @@index([tenantId, serialNumber])
+  @@map("devices")
+}
+
+model Consent {
+  id           String        @id @db.Char(36)
+  tenantId     String        @db.Char(36)
+  customerId   String        @db.Char(36)
+  channel      String        @db.VarChar(64)
+  purpose      String        @db.VarChar(64)
+  status       ConsentStatus
+  source       String        @db.VarChar(64)
+  textVersion  String        @db.VarChar(32)
+  occurredAt   DateTime      @db.DateTime(3)
+  evidenceRef  String?       @db.VarChar(255)
+  createdAt    DateTime      @default(now()) @db.DateTime(3)
+  tenant       Tenant        @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  customer     Customer      @relation(fields: [tenantId, customerId], references: [tenantId, id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@index([tenantId, customerId, channel, purpose, occurredAt])
+  @@map("consents")
+}
+
+model ServiceRequest {
+  id            String        @id @db.Char(36)
+  tenantId      String        @db.Char(36)
+  customerId    String?       @db.Char(36)
+  addressId     String?       @db.Char(36)
+  deviceId      String?       @db.Char(36)
+  serviceTypeId String?       @db.Char(36)
+  source        RequestSource
+  description   String        @db.VarChar(4000)
+  state         RequestState
+  sourceRef     String?       @db.VarChar(120)
+  jobId         String?       @db.Char(36)
+  version       Int           @default(0)
+  createdAt     DateTime      @default(now()) @db.DateTime(3)
+  updatedAt     DateTime      @updatedAt @db.DateTime(3)
+  tenant        Tenant        @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, jobId])
+  @@index([tenantId, state, createdAt])
+  @@map("service_requests")
+}
+
+model WorkOrder {
+  id               String            @id @db.Char(36)
+  tenantId         String            @db.Char(36)
+  requestId        String?           @db.Char(36)
+  number           String            @db.VarChar(16)
+  customerId       String            @db.Char(36)
+  addressId        String            @db.Char(36)
+  deviceId         String?           @db.Char(36)
+  serviceTypeId    String            @db.Char(36)
+  status           WorkOrderStatus
+  priority         WorkOrderPriority
+  summary          String            @db.VarChar(180)
+  description      String            @db.VarChar(4000)
+  addressSnapshot  Json
+  customerSnapshot Json
+  deviceSnapshot   Json?
+  currency         String            @db.Char(3)
+  freeOfCharge     Boolean           @default(false)
+  freeReason       String?           @db.VarChar(255)
+  version          Int               @default(0)
+  createdAt        DateTime          @default(now()) @db.DateTime(3)
+  updatedAt        DateTime          @updatedAt @db.DateTime(3)
+  tenant           Tenant            @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  customer         Customer          @relation(fields: [tenantId, customerId], references: [tenantId, id], onDelete: Restrict)
+  address          CustomerAddress   @relation(fields: [tenantId, addressId], references: [tenantId, id], onDelete: Restrict)
+  serviceType      ServiceType       @relation(fields: [tenantId, serviceTypeId], references: [tenantId, id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, number])
+  @@unique([tenantId, requestId])
+  @@index([tenantId, status, createdAt])
+  @@map("work_orders")
+}
+
+model TenantSequence {
+  id           String   @id @db.Char(36)
+  tenantId     String   @db.Char(36)
+  sequenceKey  String   @db.VarChar(64)
+  lastValue    Int
+  createdAt    DateTime @default(now()) @db.DateTime(3)
+  updatedAt    DateTime @updatedAt @db.DateTime(3)
+  tenant       Tenant   @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, sequenceKey])
+  @@map("tenant_sequences")
+}
+
+model AuditLog {
+  id                String   @id @db.Char(36)
+  tenantId          String   @db.Char(36)
+  actorType         String   @db.VarChar(32)
+  actorMembershipId String?  @db.Char(36)
+  action            String   @db.VarChar(64)
+  entityType        String   @db.VarChar(64)
+  entityId          String   @db.Char(36)
+  changesRedacted   Json
+  requestId         String   @db.VarChar(80)
+  createdAt         DateTime @default(now()) @db.DateTime(3)
+  tenant            Tenant   @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@index([tenantId, entityType, entityId, createdAt])
+  @@map("audit_logs")
 }
 
 model EmailVerificationToken {

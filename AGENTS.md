@@ -1,23 +1,22 @@
 # ServiceFlow — ajan ve geliştirici talimatı
 
-Tek doğruluk kaynağı `docs/ServiceFlow_SDLC_Cursor.md` dosyasıdır. Bu dosya o spesifikasyondan türetilmiştir. Çelişkide spesifikasyon kazanır. Mevcut faz **P1'dir**. P2 veya sonrası başlatılmaz. P1 içinde açık kalan iş: doğrulama, sıfırlama ve davet için Mailpit'e giden yerel e-posta adaptörü. Kuyruk entegrasyonu P5'tedir.
+Tek doğruluk kaynağı `docs/ServiceFlow_SDLC_Cursor.md` dosyasıdır. Bu dosya o spesifikasyondan türetilmiştir. Çelişkide spesifikasyon kazanır. Mevcut faz **P2'dir**. P3 veya sonrası başlatılmaz. P1'de açık kalan iş: doğrulama, sıfırlama ve davet için Mailpit'e giden yerel e-posta adaptörü. Kuyruk entegrasyonu P5'tedir.
 
 Plan: `docs/DEVELOPMENT_PLAN.md`. Durum: `docs/PROGRESS.md`.
 
 ## Şu an kapsamda olan
 
-P0 temel iskelet durur. P1 kimlik ve kiracılık:
+P0 temel iskelet ve P1 kimlik durur. P2 müşteri ve talep:
 
-- Tenant, User, Membership, Session, Invite, PasswordResetToken, EmailVerificationToken
-- Kayıt, e-posta doğrulama, giriş, çıkış, parola sıfırlama
-- Opaque oturum ve CSRF koruması
-- Kiracı geçişi, davet, roller, son sahip kuralı
-- Temel giriş ve firma ayarları sayfaları
-- İki kiracılı yerel seed
+- Servis türü, müşteri, adres, cihaz, onay kaydı
+- Talep ve hazır talebin taslak iş emrine dönüşmesi
+- Kiracı sıra numarası `SF-000001`
+- Müşteri listesi ve müşteri detayı
+- İki kiracının müşterileri birbirine kapalıdır
 
 ## Şu an kapsam dışı
 
-Müşteri, talep, iş emri, randevu, teklif, ödeme, BullMQ işlemcisi, WhatsApp, LangChain/LangGraph, shadcn ekranları. Bunlar P2–P9 arasındadır. Klasörü ihtiyaç doğmadan açma. `packages/ai`, `packages/ui` ve `infra/nginx` yoktur.
+Randevu, teknisyen takvimi, iş emri durum makinesi (taslak sonrası), teklif, ödeme, BullMQ işlemcisi, WhatsApp, LangChain/LangGraph, shadcn ekranları. Bunlar P3–P9 arasındadır. Klasörü ihtiyaç doğmadan açma. `packages/ai`, `packages/ui` ve `infra/nginx` yoktur.
 
 ## Mimari
 

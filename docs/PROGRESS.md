@@ -2,9 +2,9 @@
 
 Plan: `docs/DEVELOPMENT_PLAN.md`. Spesifikasyon: `docs/ServiceFlow_SDLC_Cursor.md`. Karar: `docs/adr/003-p0-foundation-scope.md`.
 
-Durum: **P0 GitHub'a gönderildi. P1 kimlik dilimi kodlandı ve bu makinede test edildi. P1 commit edilmedi. P2 başlatılmadı.**
+Durum: **P1 GitHub'a gönderildi. P2 müşteri ve taslak iş dilimi bu ağaçta kodlandı ve test edildi. P2 commit edilmedi. P3 başlatılmadı.**
 
-P0 commit `46af47a0c181a1d63584668a6083ad8621592064`, dal `master`, uzak `https://github.com/azamat1696/services-workflow-saas.git`. Depo bu oturumdan önce vardı ve herkese açıktı; yeni public depo açılmadı. `gh` oturumu yok. `.env` commit edilmedi.
+P0 commit `46af47a0c181a1d63584668a6083ad8621592064`. P1 commit `3f620f959f04e8cccd16398211da7dcc7d7b461a`, dal `master`, uzak `https://github.com/azamat1696/services-workflow-saas.git`. `git show --stat --name-only HEAD` o committe `.env` göstermedi. Depo bu oturumdan önce vardı ve herkese açıktı. `gh` oturumu yok.
 
 Tarih: 18 Aralık 2026. Node 26.7.0, pnpm 10.11.1. Komutlar depo kökünden çalıştı.
 
@@ -84,7 +84,7 @@ Yerel doğrulama: Ruby YAML ayrıştırması geçti. `actionlint` 1.7.12 çıkı
 
 ## P1 kimlik dilimi
 
-Hikayeler 010–015 bu ağaçta duruyor. Commit yok.
+Hikayeler 010–015 `3f620f9` ile `master` dalına gönderildi.
 
 | Hikaye | Durum |
 | --- | --- |
@@ -112,13 +112,41 @@ T03 ve T04 müşteri, iş, teklif, ödeme ve dosya tabloları P2'de olduğu içi
 | `pnpm test:e2e` | Geçti, çıkış 0. 2 test, 3.1 s. |
 | `pnpm db:seed` | Geçti, çıkış 0. |
 
+## P2 müşteri ve taslak iş
+
+Hikayeler 020–025 bu ağaçta. Commit yok. İş emri yalnız `DRAFT`. Randevu ve durum geçişi yok.
+
+| Hikaye | Durum |
+| --- | --- |
+| 020 servis türü | `GET/POST /service-types`, `PATCH /service-types/:id`. Kod kiracı içinde tekil. |
+| 021 müşteri, adres, cihaz | Oluşturma, liste, müşteri ve adres arşivi. Başka müşterinin adresi 422. |
+| 022 onay | Ekleme ve liste. Kayıt silinmez. |
+| 023 talep ve taslak | Hazır talep tek iş emri üretir. Eşzamanlı convert aynı işi döner. |
+| 024 sıra | `SF-000001`. Satır kilidi. |
+| 025 liste / detay | `/tr/customers` ve `/tr/customers/:id`. |
+
+İki demo kiracıya, müşterisi yoksa, üç müşteri, adres, cihaz ve bir arıza türü eklenir. Başka kiracının müşteri kimliği 404. Teknisyen müşteri listesi boş ve detay 404. Finans adı görür, adres ve notu görmez. Mutasyonlar redakte audit satırı yazar.
+
+### P2 komutları
+
+| Komut | Sonuç |
+| --- | --- |
+| `pnpm db:migrate:deploy` | Geçti. `20261218180000_operations` uygulandı. |
+| `pnpm test:unit` | Geçti, çıkış 0. config 13, application 7, web 2, api 2. Toplam 24. |
+| `pnpm test:integration` | Geçti, çıkış 0. 3 suite, 11 test. T08 ve T09 dahil. |
+| `pnpm openapi:generate` ve `pnpm openapi:check` | Geçti, çıkış 0. |
+| `pnpm db:seed` | Geçti, çıkış 0. |
+| `pnpm exec playwright test e2e/customers.spec.ts` | Geçti, çıkış 0. 1 test, 2.0 s. Müşteri talebi `SF-` taslağına döndü. |
+| `pnpm exec playwright test e2e/foundation.spec.ts e2e/login.spec.ts` | Geçti, çıkış 0. 3 test. |
+
 ## Hâlâ yapılmayan
 
 - P1 içinde: doğrulama, sıfırlama ve davet jetonları Mailpit'e gitmez. Test ortamı jetonu cevapta döner. Yerel adaptör yazılmadı. Kuyruk P5'tedir.
-- P1 commit ve push yok.
+- P2 içinde: adres `PATCH`, cihaz `GET/PATCH` ve arşiv, talep `PATCH`, convert için kalıcı `Idempotency-Key` kaydı, ayrı talep listesi ekranı.
+- P2 commit ve push yok.
 - GitHub Actions bu makineden çalıştırılmadı; yeşil sayılmadı.
 - Üretim imajları (`infra/docker`) derlenmedi.
-- P2 başlatılmadı.
+- P3 başlatılmadı. Randevu, teknisyen takvimi ve taslak sonrası iş durumu yok.
 
 ## Tarayıcı
 

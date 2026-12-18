@@ -94,4 +94,75 @@ async function seedDemoTenants(
       },
     });
   }
+  await seedDemoCustomers(prisma, now);
+}
+
+async function seedDemoCustomers(prisma: ReturnType<typeof createPrismaClient>, now: Date): Promise<void> {
+  const demos = [
+    { slug: "demo-klima-a", mark: "A", phone: "90555000000" },
+    { slug: "demo-klima-b", mark: "B", phone: "90555100000" },
+  ];
+  for (const demo of demos) {
+    const tenant = await prisma.tenant.findUnique({ where: { slug: demo.slug } });
+    if (!tenant) {
+      continue;
+    }
+    const existing = await prisma.customer.count({ where: { tenantId: tenant.id } });
+    if (existing > 0) {
+      continue;
+    }
+    const serviceTypeId = randomUUID();
+    await prisma.serviceType.create({
+      data: {
+        id: serviceTypeId,
+        tenantId: tenant.id,
+        name: "Arıza",
+        code: "ariza",
+        defaultDurationMinutes: 60,
+        createdAt: now,
+        updatedAt: now,
+      },
+    });
+    for (const [index, person] of ["Deniz", "Ege", "Lale"].entries()) {
+      const customerId = randomUUID();
+      const addressId = randomUUID();
+      await prisma.customer.create({
+        data: {
+          id: customerId,
+          tenantId: tenant.id,
+          type: "PERSON",
+          name: `${person} ${demo.mark}`,
+          phoneNormalized: `${demo.phone}${index}`,
+          createdAt: now,
+          updatedAt: now,
+        },
+      });
+      await prisma.customerAddress.create({
+        data: {
+          id: addressId,
+          tenantId: tenant.id,
+          customerId,
+          label: "Ev",
+          addressLine: `Demo sokak ${index + 1}`,
+          city: "İstanbul",
+          countryCode: "TR",
+          createdAt: now,
+          updatedAt: now,
+        },
+      });
+      await prisma.device.create({
+        data: {
+          id: randomUUID(),
+          tenantId: tenant.id,
+          customerId,
+          addressId,
+          serviceTypeId,
+          brand: "DemoKlima",
+          model: "A1",
+          createdAt: now,
+          updatedAt: now,
+        },
+      });
+    }
+  }
 }

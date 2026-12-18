@@ -31,6 +31,9 @@ export default async function FoundationPage({
         <Link className="text-[var(--teal)] underline" href={`/${localeParam}/settings`}>
           {copy.settings}
         </Link>
+        <Link className="text-[var(--teal)] underline" href={`/${localeParam}/customers`}>
+          {copy.customers}
+        </Link>
         <Link className="text-[var(--teal)] underline" href="/health/live">
           {copy.health}
         </Link>

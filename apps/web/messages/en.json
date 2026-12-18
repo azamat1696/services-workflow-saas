@@ -1,7 +1,8 @@
 {
   "title": "ServiceFlow",
   "eyebrow": "Field service foundation",
-  "status": "Identity and tenancy are in this release. Customers, jobs, and payments are not.",
+  "status": "Customers, requests, and draft jobs are in this release. Scheduling, quotes, and payments are not.",
+  "customers": "Customers",
   "health": "Process health",
   "login": "Sign in",
   "settings": "Company settings",

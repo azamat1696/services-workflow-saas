@@ -1,7 +1,8 @@
 {
   "title": "ServiceFlow",
   "eyebrow": "Saha servis altyapısı",
-  "status": "Kimlik ve kiracı temeli bu sürümde var. Müşteri, iş emri ve ödeme yok.",
+  "status": "Müşteri, talep ve taslak iş emri bu sürümde var. Randevu, teklif ve ödeme yok.",
+  "customers": "Müşteriler",
   "health": "Süreç sağlığı",
   "login": "Giriş",
   "settings": "Firma ayarları",
